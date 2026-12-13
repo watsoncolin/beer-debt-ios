@@ -130,3 +130,14 @@ Done 2026-09-12. Product `0B85EC3A-FCC0-4087-9177-ED5D4DA84425`, workflow
 `Default` (`BD7D47C2-1E73-4C9E-83AC-74361E8D713C`). The workflow can be edited
 from Xcode, App Store Connect, or the API (App Store Connect API key
 `S66786J7HF`, issuer in App Store Connect → Users and Access → Integrations).
+
+## Apple Watch (added 2026-12-12)
+
+The watch app (`me.colinwatson.beerdebt.watchkitapp`) and its complications
+(`…watchkitapp.widget`) are embedded in the iPhone app, so the existing
+`Archive - iOS` action ships them; no new workflow. Managed signing has to
+register the two new bundle IDs and add `group.me.colinwatson.beerdebt` to
+them on the first Xcode Cloud build, as it did for the widget. The first
+version with the watch app needs Apple Watch screenshots in App Store
+Connect (the watch has its own screenshot set), captured with
+`-debugWatch debt|credit|beerAdded` on a watch simulator.

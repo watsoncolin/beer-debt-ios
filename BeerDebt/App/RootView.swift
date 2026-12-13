@@ -60,6 +60,8 @@ struct RootView: View {
         .sheet(item: $sync.freezeEarned) { celebration in
             FreezeEarnedSheet(celebration: celebration)
         }
+        // The watch shows "Finish setup on iPhone" until this flips.
+        .onChange(of: onboardingComplete) { _, _ in store.refreshWidgets() }
         .onChange(of: store.ledger) { _, _ in
             Task { await sync.rescheduleWeeklySummary() }
         }
