@@ -859,7 +859,7 @@ Examples:
 
 Potential quick Beer button and balance complication.
 
-Do not build for MVP.
+Do not build for MVP. Built after it: see §30.
 
 ---
 
@@ -1252,3 +1252,51 @@ displayed figures: `18k`, not `17,699.00`. Below that it keeps its decimals
 **Copy.** Deadpan paperwork, as §26. Never says the user should have run
 more. "This tab got away.", "You owe {amount}. Some tabs are better closed
 than run off.", "Fresh Start", "Not now".
+
+---
+
+# 30. Apple Watch
+
+Added 2026-12-12. The quick Beer button and balance complication from §22.
+The bar is where beers happen and the wrist is closer than the phone.
+
+### What it does
+
+- **The tab, at a glance.** The hero number and its state (`mi owed`,
+  `beers banked`, `BOOKS ARE CLEAN`), what leaving it costs (`+0.73 a day`,
+  or `Interest paused` when today is protected, §25), and the streak.
+  Interest posts on the wrist on schedule, even with the phone out of reach.
+- **+ Beer.** One button, logs a beer at that moment, no confirmation
+  (§3). Double tap works as the button. Brief feedback in §11's words
+  ("Beer added!", "That's +1.0 mi (for now...)", or "Covered by your
+  credit."), a **Remove it** button for an accidental tap, and it closes
+  itself after a few seconds.
+- **Complications** for every watch face slot (circular, corner,
+  rectangular, inline), and the Smart Stack. Same words as the watch app.
+- **"Log a Beer"** as an App Shortcut: Siri ("Log a beer in Beer Debt"),
+  the Action button on Ultra, Shortcuts.
+
+Not on the watch: settings, rules, the debt and run lists, streak freezes,
+mile markers, bankruptcy, dating a beer earlier, onboarding. Those stay on
+the phone. A watch that has never heard from the phone says "Open Beer Debt
+on your iPhone."; one whose phone hasn't finished onboarding says "Finish
+setting up on your iPhone."
+
+### The phone owns the books
+
+- The watch app is a companion: it ships inside the iPhone app and does not
+  run without it. It reads nothing from Apple Health; the runs a Watch
+  records reach the books through the phone's Health sync as before.
+- The phone sends the whole ledger to the watch whenever the widgets
+  refresh (every save, app active, every sync). The watch replays it with
+  the same engine.
+- A beer logged on the watch is queued for the phone with its own id and
+  time, and delivered in order whenever the phone is reachable. Until the
+  phone confirms it, the watch shows it on top of the phone's books and says
+  "Sending to iPhone…". A late beer lands at the time it was drunk, so the
+  balance comes out as if it had arrived at once.
+- **A Fresh Start wins.** A watch beer dated before the books opened was
+  logged against books that have since been written off (§26), and is
+  dropped rather than carried onto the clean books.
+- No streak, rules, or balance is ever computed differently on the watch,
+  and nothing about the watch is stored in the ledger.

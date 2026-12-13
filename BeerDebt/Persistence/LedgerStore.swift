@@ -19,6 +19,10 @@ final class LedgerStore {
     private(set) var isPersisted = true
     /// Folder holding `ledger.json`.
     let directory: URL
+    /// Told about the books whenever the widgets are: on every save, on app
+    /// active, and after every sync. `WatchBridge` hangs the Apple Watch
+    /// mirror here (spec §30), so the watch is never staler than a widget.
+    var onRefresh: (@MainActor (Ledger) -> Void)?
     private let fileURL: URL
 
     /// - Parameters:
@@ -79,6 +83,27 @@ final class LedgerStore {
         ledger.beers.append(beer)
         save()
         return beer
+    }
+
+    /// Applies something the watch asked for (spec §30). Idempotent: a beer
+    /// already on the books is not added twice, and taking back one that
+    /// isn't there is a no-op. A watch beer dated before the books opened was
+    /// written off with them (a Fresh Start declared while it was in flight)
+    /// and is dropped. Returns whether the books changed.
+    @discardableResult
+    func apply(_ op: WatchOp, now: Date = .now) -> Bool {
+        switch op.kind {
+        case .addBeer:
+            guard beer(id: op.beerID) == nil else { return false }
+            // The watch's clock, not ours: never let it date a beer in our future.
+            let at = min(op.at, now.flooredToSecond)
+            guard WatchOp.beer(at: at, landsOn: ledger) else { return false }
+            ledger.beers.append(BeerEntry(id: op.beerID, createdAt: at, recordedAt: at))
+            save()
+            return true
+        case .removeBeer:
+            return removeBeer(id: op.beerID)
+        }
     }
 
     func beer(id: UUID) -> BeerEntry? {
@@ -314,7 +339,8 @@ final class LedgerStore {
         try? FileManager.default.moveItem(at: legacy, to: shared)
     }
 
-    /// Asks WidgetKit to re-read the ledger and rebuild its timeline.
+    /// Asks WidgetKit to re-read the ledger and rebuild its timeline, and
+    /// hands the books to `onRefresh` (the watch).
     ///
     /// Called on every save, and again whenever the app becomes active or a
     /// sync finishes. The repeat is the point: a widget timeline is built from
@@ -324,6 +350,7 @@ final class LedgerStore {
     /// sticks, because a sync that imports nothing never saves.
     func refreshWidgets() {
         WidgetCenter.shared.reloadAllTimelines()
+        onRefresh?(ledger)
     }
 
     /// Retries a failed write and reports whether the file now matches memory.

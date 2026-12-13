@@ -27,6 +27,7 @@ enum Theme {
     static let card = Color(red: 0.165, green: 0.235, blue: 0.216)
     static let cardStroke = Color(red: 0.235, green: 0.318, blue: 0.290)
 
+    #if os(iOS)
     /// One-time UIKit appearance so segmented controls match the art:
     /// dark track, cream selected pill.
     @MainActor
@@ -37,7 +38,12 @@ enum Theme {
         segmented.setTitleTextAttributes([.foregroundColor: UIColor(ink)], for: .selected)
         segmented.setTitleTextAttributes([.foregroundColor: UIColor(cream.opacity(0.85))], for: .normal)
     }
+    #endif
 }
+
+// The palette is shared with the watch app and both widgets; the screen
+// treatments below are the phone's.
+#if os(iOS)
 
 /// Every secondary screen: forest background under a List/Form, dark bars.
 struct ForestScreen: ViewModifier {
@@ -71,6 +77,7 @@ extension View {
     func forestScreen() -> some View { modifier(ForestScreen()) }
     func cardRow() -> some View { modifier(CardRow()) }
 }
+#endif
 
 /// Dark forest background for Home and the sheets: the painted trail-and-
 /// mountains scene (`HomeBackdrop`, docs/art) under a scrim that keeps cream

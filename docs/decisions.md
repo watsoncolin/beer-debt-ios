@@ -396,6 +396,56 @@ Android emulator turned up a 174,417.9 mi tab clipped to "17441" on Home.
   preference, not a fact about the books; the widget never shows the offer
   and has no reason to read it.
 
+### 12. Apple Watch — DECIDED (2026-12-12)
+
+Spec §30 is the feature. Colin approved the v1 scope: glance, quick Beer,
+complications, App Shortcut. A live payoff view during a run is left for
+later.
+
+- **The phone owns the books; the watch mirrors them.** Two copies of an
+  append-only log that both accept writes would need merging. Instead the
+  watch never writes the books. It sends ops (add this beer, remove that
+  one) and shows them over its mirror until the phone lists their ids as
+  handled. The ledger model is unchanged, so there are no new `cases.json`
+  scenarios and nothing for Android to port in the engine.
+- **The whole ledger crosses, not a balance.** The engine is pure and the
+  watch shares it, so a mirror a day old still gives today's interest. The
+  snapshot is JSON compressed with LZFSE and sent as the application
+  context. Above 48 KB compressed (years of daily logging) it goes as a file
+  transfer instead.
+- **Ops travel two ways.** With the phone reachable, the watch sends every
+  op still pending in one live message (`sendMessage`), oldest first, so a
+  beer and its undo can't swap whichever route earlier copies took.
+  Otherwise each op goes as a `transferUserInfo`, which is queued, survives
+  the phone being out of reach, and delivers in order. A failed message
+  falls back to the queue. The watch delivers again on every new op, on
+  launch, and whenever the phone becomes reachable, which covers a beer
+  logged before the session activated and one that reached a phone that
+  couldn't write. The live route was added after testing on paired
+  simulators (2026-12-13): there the queued transfer reached the phone's
+  daemon but never the app, and on hardware it is also the slower route.
+- **The phone skips any op it has already handled.** The same op can now
+  arrive by both routes, and a stale queued copy of a beer must not come
+  back after its undo. The handled ids (the last 200) live in the phone's
+  UserDefaults, not the ledger. Apart from that, ops are idempotent anyway:
+  a beer already on the books isn't added twice, and removing a missing one
+  is a no-op.
+- **Handled only once on disk.** The watch's queued op is the only other
+  copy of the beer. The phone lists an op as handled only after `persist()`
+  succeeds, the same rule as the HealthKit anchor (§D).
+- **A beer dated before the books opened is dropped**, on the phone and in
+  the mirror's prediction. A Fresh Start declared while a watch beer was in
+  flight would otherwise carry it onto the clean books. A live tap is never
+  older than the books for any other reason: reopening moves them earlier,
+  and a watch beer is not backdated.
+- **The watch's clock is trusted, within reason.** A beer keeps the time it
+  was tapped (the watch and phone share network time), but never a time in
+  the phone's future.
+- **watchOS 11 minimum.** It gets the double-tap primary action and the
+  current widget APIs, and drops only Series 4, Series 5 and the first SE.
+- **No Sentry on the watch.** It keeps the watch free of third-party code
+  like the widget. Crashes there still reach Xcode Organizer.
+
 ## C. HealthKit
 
 - Read types: workouts + `distanceWalkingRunning` (needed to read a workout's

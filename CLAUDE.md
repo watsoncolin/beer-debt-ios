@@ -132,6 +132,34 @@ otherwise permanent. Keep the timeline horizon in hours, not a day. Both
 targets carry the `group.me.colinwatson.beerdebt` entitlement; Xcode Cloud's
 managed signing registered the group itself (the API can't).
 
+## Apple Watch
+
+`BeerDebtWatch/` is a companion watchOS 11 app (bundle
+`me.colinwatson.beerdebt.watchkitapp`, embedded in the iPhone app) with its
+complications in `BeerDebtWatchWidget/` (`...watchkitapp.widget`). Spec §30,
+decisions §B.12. **The phone owns the books.** `BeerDebt/WatchLink/WatchLink.swift`
+is the pure contract compiled into all three: `WatchOp` (add/remove a beer),
+`WatchSnapshot` (the whole ledger + handled op ids, LZFSE JSON), and
+`WatchMirror` (the watch's copy: snapshot + pending ops, persisted as
+`watch-mirror.json` in the watch's App Group container). `WatchBridge` (phone,
+created in `BeerDebtApp.init`) hangs off `LedgerStore.onRefresh`, so the
+watch is sent the books exactly when the widgets reload, and applies ops
+through `LedgerStore.apply(_:)`, skipping any op already handled (ops can
+arrive twice: a live `sendMessage` of everything pending when the phone is
+reachable, else queued `transferUserInfo`). It marks an op handled only after
+`persist()`. `WatchStore.shared` (watch) owns the session and the mirror,
+used by the app and `LogBeerIntent`. The watch never reads Health and links
+nothing third-party; `Theme.swift`'s screen treatments are `#if os(iOS)`, so
+keep anything UIKit there. `BalanceTimeline` lives in its own file so both
+widgets share it. A new field on the ledger rides along automatically; a new
+*op* needs handling on both ends and a test in `WatchLinkTests`. DEBUG:
+`-debugWatch debt|credit|even|setup|beerAdded` seeds the mirror for
+screenshots without a paired phone (it sends nothing to the phone, ignores
+what the phone sends, and the next launch discards it: seeded snapshots are
+dated `.distantPast`);
+`-debugWatch logBeer` presses + Beer against the real books, for testing the
+link on paired simulators (`xcrun simctl pair <watch> <phone>`).
+
 ## Release
 
 App Store Connect app ID `6811380824`, bundle `me.colinwatson.beerdebt`.
@@ -205,6 +233,8 @@ are in that config. Upload to App Store Connect goes through the API into the
   `StreakStatus`; spec §25, decisions §B.5).
 - `Models/` — `BeerEntry`, `RunEntry`, `Rules` (+ `CompoundingPeriod`), `Ledger` (+ `RulesChange`).
 - `Persistence/` — `LedgerStore` (observable owner of the JSON ledger file).
+- `WatchLink/` — `WatchLink` (pure phone↔watch contract, shared with the
+  watch targets) and `WatchBridge` (phone-side WatchConnectivity).
 - `Telemetry/` — `Telemetry` (Sentry start + `report`), `TelemetryPolicy`.
 - `Health/` — `HealthKitService` (authorization, anchored workout query with
   deletions, background delivery + observer query), `HealthSync` (connect,
