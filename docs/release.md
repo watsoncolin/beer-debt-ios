@@ -139,5 +139,17 @@ The watch app (`me.colinwatson.beerdebt.watchkitapp`) and its complications
 register the two new bundle IDs and add `group.me.colinwatson.beerdebt` to
 them on the first Xcode Cloud build, as it did for the widget. The first
 version with the watch app needs Apple Watch screenshots in App Store
-Connect (the watch has its own screenshot set), captured with
-`-debugWatch debt|credit|beerAdded` on a watch simulator.
+Connect (the watch has its own screenshot set). Capture them with
+`scripts/watch-screenshots.sh <watch udid> <dir>`, once on an Ultra 49mm
+simulator (422×514, the `APP_WATCH_ULTRA` slot) and once on a Series 46mm
+(416×496, `APP_WATCH_SERIES_10`). Upload them uncomposed: Apple Watch
+screenshots are the bare screen, with no frame and no captions. The store order
+is debt, beerAdded, credit, even (the setup screen is for docs only). The
+current sets are in `~/app-utils/apps/beerdebt/watch/{ultra49,series46}/`.
+watchOS simulators refuse status-bar overrides, so the clock shows the real
+time.
+
+1.3 (build 50, the first with the watch app) was submitted for review through
+the API on 2026-12-13, with both watch sets uploaded. App Review notes have a
+1.3 section for the watch: it needs the paired iPhone, has no HealthKit, and
+has steps to test it.

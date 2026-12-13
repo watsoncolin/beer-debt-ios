@@ -156,7 +156,8 @@ widgets share it. A new field on the ledger rides along automatically; a new
 `-debugWatch debt|credit|even|setup|beerAdded` seeds the mirror for
 screenshots without a paired phone (it sends nothing to the phone, ignores
 what the phone sends, and the next launch discards it: seeded snapshots are
-dated `.distantPast`);
+dated `.distantPast`; `scripts/watch-screenshots.sh` drives them, see
+`docs/release.md` for the store sets);
 `-debugWatch logBeer` presses + Beer against the real books, for testing the
 link on paired simulators (`xcrun simctl pair <watch> <phone>`).
 
