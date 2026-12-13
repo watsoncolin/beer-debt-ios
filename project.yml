@@ -95,6 +95,9 @@ targets:
       - target: BeerDebtWatchWidget
         embed: true
         codeSign: true
+    # Its own scheme, to run straight on a watch (Xcode: pick your watch as the
+    # destination). The iPhone app's scheme only installs it via the phone.
+    scheme: {}
   BeerDebtWatchWidget:
     type: app-extension
     platform: watchOS
